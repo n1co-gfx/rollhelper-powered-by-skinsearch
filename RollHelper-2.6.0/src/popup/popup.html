@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RollHelper</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<nav>
+	<img class="logo" src="../../assets/rollHelper.png" alt="RollHelper">
+	<a class="powered" href="https://skinsearch.eu" target="_blank" rel="noopener"><small>Powered by</small><img src="../../assets/skinsearch.png" alt="">Skin Search</a>
+	<div class="menu">
+		<span id="pill"></span>
+		<button type="button" data-page="connection" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/></svg>API Connection<i id="dot"></i></button>
+		<button type="button" data-page="prices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/></svg>Pricing</button>
+		<button type="button" data-page="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>Trade history</button>
+		<button type="button" data-page="trades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>Trades</button>
+		<button type="button" data-page="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>Alerts</button>
+	</div>
+	<footer><span id="version"></span><span id="saved" role="status"></span></footer>
+</nav>
+<main>
+	<p id="oldVersion" class="warn" hidden>The old RollHelper is switched on too. Switch it off in chrome://extensions and reload CSGORoll. Until then this one does nothing on your trades.</p>
+
+	<div class="page" id="page-connection">
+		<h1>Skin Search</h1>
+		<section id="status" class="status"><strong id="statusTitle"></strong><p id="statusText"></p></section>
+		<form id="keyForm">
+			<label class="field"><span>API key</span><input type="password" id="apiKey" autocomplete="off" spellcheck="false" placeholder="ss_…"></label>
+			<div class="buttons"><button type="submit" class="primary">Connect</button><a href="https://skinsearch.eu/account" target="_blank" rel="noopener" class="button">Get a key</a></div>
+			<p class="hint">Sign in to Skin Search, open My account and create a key under RollHelper connection. You need Trader+ access.</p>
+		</form>
+		<div id="connected" class="buttons" hidden><button type="button" id="refresh" class="primary">Check now</button><button type="button" id="disconnect">Disconnect</button></div>
+		<section>
+			<h2>CSGORoll session</h2>
+			<p class="hint">Whoever has this cookie can use your CSGORoll account. Never send it to anybody.</p>
+			<div class="buttons"><button type="button" id="copySession">Copy session cookie</button><span id="sessionResult" class="hint" role="status"></span></div>
+		</section>
+		<section>
+			<h2>Backup</h2>
+			<p class="hint">The file holds all settings and keys in plain text. Keep it to yourself. A config exported from the old RollHelper works here too.</p>
+			<div class="buttons"><button type="button" id="export">Export</button><button type="button" id="import">Import a file</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+			<p id="importResult" class="hint" role="status"></p>
+		</section>
+		<section><label class="row"><span>Skin Search links in the console<small>For every item in your trades</small></span><input type="checkbox" role="switch" data-setting="logLinks"></label></section>
+	</div>
+
+	<div class="page" id="page-prices" hidden>
+		<h1>Pricing on item cards</h1>
+		<section><label class="row"><span>Show Skin Search prices</span><input type="checkbox" role="switch" data-setting="overlay.on"></label></section>
+		<section class="channels"><label class="row"><span>BUFF163</span><input type="checkbox" role="switch" data-setting="overlay.buff163"></label><label class="row"><span>CSFloat</span><input type="checkbox" role="switch" data-setting="overlay.csfloat"></label><label class="row"><span>YouPin</span><input type="checkbox" role="switch" data-setting="overlay.youpin"></label></section>
+		<section>
+			<label class="row"><span>Prices that look wrong<small>Marked with ⚠. Switched off, they are hidden</small></span><input type="checkbox" role="switch" data-setting="overlay.flagged"></label>
+			<label class="row"><span>Liquidity<small>How well the item sells, from 0 to 100</small></span><input type="checkbox" role="switch" data-setting="overlay.liquidity"></label>
+			<label class="row"><span>Dollar value under the coins</span><input type="checkbox" role="switch" data-setting="overlay.usd"></label>
+			<div class="nums one"><label class="num"><span>One coin is worth</span><span class="unit"><input type="number" min="0.1" max="1.5" step="0.01" data-setting="overlay.rate"><i>$</i></span></label></div>
+		</section>
+		<p class="hint">Green: cheaper on CSGORoll than on that market. Red: more expensive.</p>
+	</div>
+
+	<div class="page" id="page-history" hidden>
+		<div class="buttons title"><h1>Trade history</h1><button type="button" id="offersRefresh">Refresh</button></div>
+		<div class="filters">
+			<div class="segments" role="group" aria-label="Direction"><button type="button" data-direction="">All</button><button type="button" data-direction="in">Incoming</button><button type="button" data-direction="sent">Sent</button></div>
+			<select id="offerStatus" aria-label="Status"><option value="">Any status</option><option value="done">Accepted</option><option value="reversed">Reversed</option><option value="open">Open</option><option value="closed">Not completed</option></select>
+			<input type="search" id="offerSearch" aria-label="Search" placeholder="Skin, Steam name, offer or trade number" autocomplete="off" spellcheck="false">
+			<select id="offerSource" aria-label="CSGORoll"><option value="">All offers</option><option value="sale">CSGORoll sales</option><option value="purchase">CSGORoll purchases</option><option value="other">Not CSGORoll</option></select>
+		</div>
+		<p id="rollStatus" class="hint" role="status" hidden></p>
+		<a id="rollSignIn" class="button" href="https://www.csgoroll.com/" target="_blank" rel="noopener" hidden>Open CSGORoll</a>
+		<p id="offersProblem" class="warn" role="alert" hidden></p>
+		<ul id="offers"></ul>
+		<p id="offersEmpty" class="empty" role="status"></p>
+		<a id="steamSignIn" class="button" href="https://steamcommunity.com/login/home/" target="_blank" rel="noopener" hidden>Sign in to Steam</a>
+		<button type="button" id="offersOlder" class="button" hidden>Show older</button>
+	</div>
+
+	<div class="page" id="page-trades" hidden>
+		<h1>Trades</h1>
+		<section>
+			<label class="row"><span>Accept sales<small>When somebody wants to buy your item</small></span><input type="checkbox" role="switch" data-setting="acceptDeposits"></label>
+			<label class="row"><span>List again<small>After a trade is cancelled, expires or goes into cooldown</small></span><input type="checkbox" role="switch" data-setting="autoRelist"></label>
+			<label class="row"><span>Send the Steam offer<small>Once a sale is accepted. You still confirm it on your phone</small></span><input type="checkbox" role="switch" data-setting="sendOffers"></label>
+			<label class="row"><span>Cancel the Steam offer<small>When the trade falls through</small></span><input type="checkbox" role="switch" data-setting="cancelOffers"></label>
+			<label class="row"><span>Keep the Steam token fresh<small>So CSGORoll can follow your Steam trades</small></span><input type="checkbox" role="switch" data-setting="updateSteamToken"></label>
+			<label class="field"><span>Message in the Steam offer</span><input type="text" maxlength="120" data-setting="offerMessage" placeholder="None"></label>
+		</section>
+		<section>
+			<label class="row"><span>Safeguard<small>Does not accept a sale when the item is worth less on CSGORoll than elsewhere, or cannot be checked</small></span><input type="checkbox" role="switch" data-setting="safeguard.on"></label>
+			<div class="nums two"><label class="num"><span>Allow up to</span><span class="unit"><input type="number" min="0" max="50" step="any" data-setting="safeguard.threshold"><i>% less</i></span></label><label class="num"><span>Compare with</span><select data-setting="safeguard.market"><option value="buff163">BUFF163</option><option value="csfloat">CSFloat</option><option value="youpin">YouPin</option><option value="lowest">The lowest</option></select></label></div>
+		</section>
+		<h2 class="part">Your listings</h2>
+		<section>
+			<label class="row"><span>Lower the markup of crafts<small>Listings with a markup above 15%</small></span><input type="checkbox" role="switch" data-setting="craftDecay.on"></label>
+			<div class="nums"><label class="num"><span>Lower by</span><span class="unit"><input type="number" min="0.1" max="100" step="any" data-setting="craftDecay.drop"><i>%</i></span></label><label class="num"><span>Every</span><span class="unit"><input type="number" min="0.1" max="720" step="any" data-setting="craftDecay.hours"><i>h</i></span></label><label class="num"><span>Not below</span><span class="unit"><input type="number" min="0" max="1000" step="any" data-setting="craftDecay.floor"><i>%</i></span></label></div>
+		</section>
+		<section>
+			<label class="row"><span>Lower the markup of other items<small>Markup up to 15%</small></span><input type="checkbox" role="switch" data-setting="itemDecay.on"></label>
+			<div class="nums"><label class="num"><span>Lower by</span><span class="unit"><input type="number" min="0.1" max="100" step="any" data-setting="itemDecay.drop"><i>%</i></span></label><label class="num"><span>Every</span><span class="unit"><input type="number" min="0.1" max="720" step="any" data-setting="itemDecay.hours"><i>h</i></span></label><label class="num"><span>Not below</span><span class="unit"><input type="number" min="0" max="1000" step="any" data-setting="itemDecay.floor"><i>%</i></span></label></div>
+		</section>
+	</div>
+
+	<div class="page" id="page-alerts" hidden>
+		<h1>Alerts</h1>
+		<section class="channels">
+			<label class="row"><span>Pushover</span><input type="checkbox" role="switch" data-setting="pushover.on"></label>
+			<label class="row"><span>Discord</span><input type="checkbox" role="switch" data-setting="discord.on"></label>
+			<label class="row"><span>Emergency</span><input type="checkbox" role="switch" data-setting="emergency"></label>
+		</section>
+		<p class="hint">Emergency: your phone keeps ringing until you confirm it, when something goes wrong.</p>
+		<section class="alerts"><div class="alert"><label><input type="checkbox" role="switch" data-setting="alerts.deposit.on"><span>Somebody buys</span></label><input type="number" min="-2" max="2" step="1" data-setting="alerts.deposit.priority" aria-label="Priority of Somebody buys"></div>
+<div class="alert"><label><input type="checkbox" role="switch" data-setting="alerts.withdraw.on"><span>Seller accepted</span></label><input type="number" min="-2" max="2" step="1" data-setting="alerts.withdraw.priority" aria-label="Priority of Seller accepted"></div>
+<div class="alert"><label><input type="checkbox" role="switch" data-setting="alerts.completed.on"><span>Completed</span></label><input type="number" min="-2" max="2" step="1" data-setting="alerts.completed.priority" aria-label="Priority of Completed"></div>
+<div class="alert"><label><input type="checkbox" role="switch" data-setting="alerts.protected.on"><span>Trade protected</span></label><input type="number" min="-2" max="2" step="1" data-setting="alerts.protected.priority" aria-label="Priority of Trade protected"></div>
+<div class="alert"><label><input type="checkbox" role="switch" data-setting="alerts.cooldown.on"><span>Cooldown</span></label><input type="number" min="-2" max="2" step="1" data-setting="alerts.cooldown.priority" aria-label="Priority of Cooldown"></div>
+<div class="alert"><label><input type="checkbox" role="switch" data-setting="alerts.relist.on"><span>Listed again</span></label><input type="number" min="-2" max="2" step="1" data-setting="alerts.relist.priority" aria-label="Priority of Listed again"></div>
+<div class="alert"><label><input type="checkbox" role="switch" data-setting="alerts.cancel.on"><span>Offer cancelled</span></label><input type="number" min="-2" max="2" step="1" data-setting="alerts.cancel.priority" aria-label="Priority of Offer cancelled"></div>
+<div class="alert"><label><input type="checkbox" role="switch" data-setting="alerts.safeguard.on"><span>Safeguard</span></label><input type="number" min="-2" max="2" step="1" data-setting="alerts.safeguard.priority" aria-label="Priority of Safeguard"></div>
+<div class="alert"><label><input type="checkbox" role="switch" data-setting="alerts.decay.on"><span>Markup decay</span></label><input type="number" min="-2" max="2" step="1" data-setting="alerts.decay.priority" aria-label="Priority of Markup decay"></div></section>
+		<p class="hint">The number is the Pushover priority, from -2 (silent) to 2 (rings until confirmed).</p>
+		<section>
+			<label class="field inline"><span>Pushover user key</span><input type="password" autocomplete="off" data-secret="pushover.user"></label>
+			<label class="field inline"><span>Pushover app token</span><input type="password" autocomplete="off" data-secret="pushover.token"></label>
+			<label class="field inline"><span>Discord webhook</span><input type="password" autocomplete="off" data-secret="discord.webhook"></label>
+			<div class="buttons"><button type="button" id="testAlert">Send a test</button><span id="testResult" class="hint" role="status"></span></div>
+		</section>
+	</div>
+</main>
+<template id="coins"><svg class="coins" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/></svg></template>
+<script src="../shared/config.js"></script>
+<script src="../shared/names.js"></script>
+<script src="../shared/pricing.js"></script>
+<script src="../shared/settings.js"></script>
+<script src="../shared/offers.js"></script>
+<script src="../shared/roll-trades.js"></script>
+<script src="history.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

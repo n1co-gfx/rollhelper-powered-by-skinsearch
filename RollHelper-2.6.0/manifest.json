@@ -1,0 +1,66 @@
+{
+	"manifest_version": 3,
+	"name": "RollHelper for Skin Search",
+	"short_name": "RollHelper",
+	"description": "Trade automation and Skin Search prices on CSGORoll.",
+	"version": "2.6.0",
+	"minimum_chrome_version": "117",
+	"icons": {
+		"32": "assets/coin-ico.png",
+		"128": "assets/coin-ico-large.png"
+	},
+	"action": {
+		"default_title": "RollHelper",
+		"default_popup": "src/popup/popup.html",
+		"default_icon": {
+			"32": "assets/coin-ico.png",
+			"128": "assets/coin-ico-large.png"
+		}
+	},
+	"background": {
+		"service_worker": "src/background/main.js"
+	},
+	"content_scripts": [
+		{
+			"matches": ["https://www.csgoroll.com/*", "https://www.csgoroll.gg/*", "https://www.csgorolltr.com/*"],
+			"js": [
+				"src/shared/config.js",
+				"src/shared/rates.js",
+				"src/shared/names.js",
+				"src/shared/pricing.js",
+				"src/shared/settings.js",
+				"src/content/core.js",
+				"src/content/notify.js",
+				"src/content/inventory.js",
+				"src/content/decay.js",
+				"src/content/trades.js",
+				"src/content/socket.js",
+				"src/content/overlay.js",
+				"src/content/main.js"
+			],
+			"css": ["src/content/overlay.css"]
+		}
+	],
+	"permissions": ["storage", "tabs", "cookies", "alarms", "declarativeNetRequest"],
+	"host_permissions": [
+		"https://skinsearch.eu/*",
+		"https://*.csgoroll.com/*",
+		"https://*.csgoroll.gg/*",
+		"https://*.csgorolltr.com/*",
+		"https://steamcommunity.com/*",
+		"https://store.steampowered.com/*",
+		"https://api.steampowered.com/*",
+		"https://login.steampowered.com/*",
+		"https://discord.com/api/webhooks/*",
+		"https://api.pushover.net/*"
+	],
+	"declarative_net_request": {
+		"rule_resources": [{ "id": "block_broken_fonts", "enabled": true, "path": "rules/block_broken_fonts.json" }]
+	},
+	"web_accessible_resources": [
+		{
+			"matches": ["https://www.csgoroll.com/*", "https://www.csgoroll.gg/*", "https://www.csgorolltr.com/*"],
+			"resources": ["assets/buff_logo.png", "assets/csfloat_logo.png", "assets/uu_logo.png", "assets/skinsearch.png"]
+		}
+	]
+}

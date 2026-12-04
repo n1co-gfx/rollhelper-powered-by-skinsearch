@@ -1,0 +1,235 @@
+/* The shape of CSGORoll's card (its font, small square corners) in Skin Search's dark blue. */
+.rh-overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 999;
+	pointer-events: none;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.2;
+	font-variant-numeric: tabular-nums;
+	color: #e8eaed;
+}
+.rh-overlay a,
+.rh-overlay button,
+.rh-overlay [title] {
+	pointer-events: auto;
+}
+
+.rh-box {
+	border: 1px solid rgb(139 182 255 / 0.24);
+	border-radius: 4px;
+	background: rgb(11 18 32 / 0.92);
+	white-space: nowrap;
+}
+
+.rh-stack[hidden] {
+	display: none;
+}
+/* one box, a line per market, in columns */
+.rh-stack {
+	top: 6px;
+	left: 6px;
+	display: grid;
+	grid-template-columns: repeat(3, auto);
+}
+.rh-row {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	column-gap: 6px;
+	padding: 3px 7px 3px 4px;
+	color: inherit;
+	text-decoration: none;
+	transition: background-color 150ms ease;
+}
+.rh-row + .rh-row {
+	border-top: 1px solid rgb(139 182 255 / 0.13);
+}
+.rh-market {
+	width: 14px;
+	height: 14px;
+	border-radius: 2px;
+	background: #fff;
+	object-fit: contain;
+}
+.rh-delta {
+	font-weight: 700;
+	text-align: right;
+	color: #99a0a8;
+}
+/* above the market: expensive to buy here, good to sell here */
+.rh-above .rh-delta {
+	color: #ff6b6b;
+}
+.rh-below .rh-delta {
+	color: #3bd671;
+}
+.rh-row .rh-flag {
+	position: absolute;
+	left: 11px;
+	margin-top: 7px;
+	font-size: 9px;
+	color: #ffb347;
+	text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+.rh-info {
+	grid-column: 1 / -1;
+	padding: 3px 7px;
+	color: #b5bdc6;
+}
+
+.rh-stack,
+.rh-bar {
+	position: absolute;
+	overflow: hidden;
+}
+/* bottom middle: liquidity, copy, Skin Search. Low and narrow, because CSGORoll's own line is right above and beside it */
+.rh-bar {
+	bottom: 4px;
+	left: 50%;
+	display: flex;
+	height: 22px;
+	transform: translateX(-50%);
+}
+.rh-bar > :not(:first-child) {
+	border-left: 1px solid rgb(139 182 255 / 0.2);
+}
+/* where the bottom middle is taken by the price */
+.rh-bar.rh-right {
+	right: 4px;
+	left: auto;
+	transform: none;
+}
+.rh-bar.rh-middle {
+	top: 50%;
+	bottom: auto;
+	transform: translateY(-50%);
+}
+.rh-bar.rh-top {
+	top: 4px;
+	bottom: auto;
+}
+.rh-bar.rh-column {
+	flex-direction: column;
+	height: auto;
+}
+.rh-column > * {
+	justify-content: center;
+	min-width: 25px;
+	height: 21px;
+}
+.rh-bar.rh-column > :not(:first-child) {
+	border-top: 1px solid rgb(139 182 255 / 0.2);
+	border-left: 0;
+}
+.rh-column .rh-copy,
+.rh-column .rh-link {
+	width: 100%;
+}
+.rh-copy,
+.rh-link {
+	display: grid;
+	place-items: center;
+	width: 25px;
+	padding: 0;
+	cursor: pointer;
+	transition: background-color 150ms ease, color 150ms ease;
+}
+.rh-copy {
+	border: 0;
+	background: none;
+	color: #b5bdc6;
+}
+.rh-copy svg,
+.rh-link img {
+	display: block;
+	transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.rh-copy svg {
+	width: 13px;
+	height: 13px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.rh-copy[data-result] svg {
+	stroke-width: 3;
+	animation: rh-in 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.rh-copy[data-result="done"] {
+	color: #3bd671;
+}
+.rh-copy[data-result="failed"] {
+	color: #ff6b6b;
+}
+.rh-link img {
+	width: 16px;
+	height: 16px;
+}
+@media (hover: hover) and (pointer: fine) {
+	.rh-row:hover,
+	.rh-copy:hover,
+	.rh-link:hover {
+		background-color: rgb(47 123 255 / 0.3);
+	}
+	.rh-copy:hover svg,
+	.rh-link:hover img {
+		transform: scale(1.12);
+	}
+	.rh-copy:not([data-result]):hover {
+		color: #fff;
+	}
+}
+.rh-copy:active svg,
+.rh-link:active img {
+	transform: scale(0.9);
+}
+@keyframes rh-in {
+	from {
+		opacity: 0;
+		transform: scale(0.9);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.rh-copy:is(:hover, :active) svg,
+	.rh-link:is(:hover, :active) img {
+		transform: none;
+	}
+	.rh-copy[data-result] svg {
+		animation: none;
+	}
+}
+
+.rh-liq {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	padding: 0 6px;
+	font-weight: 600;
+}
+.rh-liq::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border-radius: 0 50% 50% 50%;
+	transform: rotate(45deg);
+	background: #38bdf8;
+}
+.rh-l4 { color: #3bd671; }
+.rh-l3 { color: #ffd166; }
+.rh-l2 { color: #ff9f43; }
+.rh-l1 { color: #ff6b6b; }
+
+.rh-usd {
+	display: block;
+	margin-top: 2px;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1.2;
+	font-variant-numeric: tabular-nums;
+	color: #b5bdc6;
+}
